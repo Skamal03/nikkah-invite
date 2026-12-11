@@ -1,0 +1,151 @@
+/* ===== WEDDING INVITE UPGRADE (load AFTER your existing <style>) ===== */
+html{color-scheme:light;overflow-x:clip;}
+
+/* ---------- 1. INTRO: doors slide open onto the REAL website ---------- */
+.intro{background:transparent !important;}
+.intro-panel{
+  background:linear-gradient(180deg,#0b1526,#101f38 55%,#0a1220);
+  box-shadow:0 0 70px rgba(0,0,0,.5);
+}
+.intro-panel::before{content:'';position:absolute;inset:18px;border:1px solid var(--line-night);}
+.intro-panel.left::before{border-right:none;}
+.intro-panel.right::before{border-left:none;}
+.intro-panel::after{
+  content:'';position:absolute;top:50%;width:110px;height:110px;margin-top:-55px;opacity:.55;
+  background:radial-gradient(circle,rgba(220,196,143,.4),transparent 65%);
+}
+.intro-panel.left::after{right:-55px;}
+.intro-panel.right::after{left:-55px;}
+.intro::after{
+  content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;z-index:4;pointer-events:none;
+  background:linear-gradient(transparent,var(--gold-soft),transparent);transition:opacity .4s ease;
+}
+.intro.opened::after{opacity:0;}
+.intro:focus-visible{outline:none;}
+
+/* hero text waits until the doors open */
+body.locked .hero-eyebrow, body.locked .hero-names, body.locked .hero-names .amp,
+body.locked .hero-meta, body.locked .hero-scroll{animation-play-state:paused;}
+.hero-eyebrow{animation-delay:.7s !important;}
+.hero-names{animation-delay:.9s !important;}
+.hero-names .amp{animation-delay:1.3s !important;}
+.hero-meta{animation-delay:1.5s !important;}
+.hero-scroll{animation-delay:1.8s !important;}
+
+/* hero: photo with a night-sky fallback + slow zoom-out on open */
+.hero-photo{
+  background:url('bg_2.jpg') center 38%/cover no-repeat,
+             radial-gradient(ellipse at 50% 15%,#2a4a7a 0%,transparent 60%),
+             linear-gradient(#0E1A2E,#1d3256 65%,#4a3f55);
+  scale:1.2;transition:scale 2.8s cubic-bezier(.2,.7,.2,1);
+}
+body:not(.locked) .hero-photo{scale:1;}
+.hero-names em{
+  background:linear-gradient(100deg,#DCC48F 20%,#fff6dc 45%,#DCC48F 70%);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  animation:shimmer 5s linear infinite;
+}
+@keyframes shimmer{to{background-position:-220% 0;}}
+
+/* ---------- 2. FIXED UI: safe areas + small phones ---------- */
+.floating-utils{top:calc(22px + env(safe-area-inset-top,0px));}
+.monogram-top{top:calc(24px + env(safe-area-inset-top,0px));}
+@media (max-width:480px){
+  .floating-utils{right:12px;gap:6px;}
+  .fu-btn{width:34px;height:34px;}
+  .lang-toggle{padding:0 10px !important;}
+  .monogram-top{left:16px;transform:none;font-size:17px;}
+  .count-block{padding:0 10px;}
+  .count-num{font-size:34px;}
+  .wrap{padding:0 20px;}
+  .rsvp-frame{padding:44px 22px;}
+}
+
+/* ---------- 3. SCROLL ANIMATIONS ---------- */
+[data-anim]{opacity:0;filter:blur(6px);
+  transition:opacity .9s ease,transform 1s cubic-bezier(.2,.7,.2,1),filter .9s ease;transition-delay:var(--dl,0s);}
+[data-anim=left]{transform:translateX(-70px) rotate(-3deg);}
+[data-anim=right]{transform:translateX(70px) rotate(3deg);}
+[data-anim=up]{transform:translateY(50px);}
+[data-anim=zoom]{transform:scale(.8);}
+[data-anim=flip]{transform:perspective(800px) rotateX(26deg) translateY(40px);transform-origin:50% 100%;}
+[data-anim].anim-in{opacity:1;transform:none;filter:none;}
+[data-anim].anim-done{transition:transform .25s ease,box-shadow .3s ease,scale .25s ease;transition-delay:0s;}
+.event-art svg{will-change:transform;}
+.moment-slide{scale:var(--s,1);}
+
+.rule{width:0;transition:width 1s ease .35s;}
+.in-view .rule{width:60px;}
+
+.rings{max-width:240px;margin:0 auto;}
+.rg{stroke-dasharray:260;stroke-dashoffset:260;transition:stroke-dashoffset 2.4s ease .3s;}
+.in-view .rg{stroke-dashoffset:0;}
+
+.marquee-item{transform:skewX(var(--sk,0deg));transition:transform .15s linear;}
+
+/* floating petals / confetti canvas */
+.fx{position:fixed;inset:0;width:100%;height:100%;z-index:45;pointer-events:none;}
+
+/* side dot navigation */
+.dotnav{position:fixed;right:18px;top:50%;translate:0 -50%;z-index:39;display:flex;flex-direction:column;gap:16px;
+  opacity:0;pointer-events:none;transition:opacity .5s ease;}
+.dotnav.show{opacity:1;pointer-events:auto;}
+.dotnav a{width:9px;height:9px;border-radius:50%;border:1px solid var(--gold);position:relative;transition:all .3s ease;}
+.dotnav a.active{background:var(--gold);transform:scale(1.4);}
+.dotnav a::after{content:attr(data-label);position:absolute;right:20px;top:50%;translate:8px -50%;
+  font:11px 'Jost',sans-serif;letter-spacing:1.5px;color:var(--ink-soft);opacity:0;white-space:nowrap;
+  transition:all .3s ease;pointer-events:none;}
+.dotnav a:hover::after{opacity:1;translate:0 -50%;}
+@media (max-width:900px){.dotnav{display:none;}}
+
+/* floating RSVP button */
+.rsvp-fab{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));translate:-50% 30px;opacity:0;
+  pointer-events:none;z-index:41;font-family:'Jost',sans-serif;font-size:12px;letter-spacing:2px;padding:14px 32px;
+  border-radius:40px;border:1px solid var(--gold);background:rgba(14,26,46,.88);backdrop-filter:blur(8px);
+  color:var(--gold-soft);cursor:pointer;overflow:hidden;
+  transition:opacity .4s ease,translate .5s cubic-bezier(.2,.7,.2,1),background .3s ease,color .3s ease;
+  box-shadow:0 10px 30px -10px rgba(0,0,0,.5);}
+.rsvp-fab.show{opacity:1;translate:-50% 0;pointer-events:auto;animation:fabPulse 2.8s ease-in-out infinite 1s;}
+.rsvp-fab:hover{background:var(--gold);color:var(--navy-deep);}
+@keyframes fabPulse{0%,100%{box-shadow:0 10px 30px -10px rgba(0,0,0,.5),0 0 0 0 rgba(220,196,143,.35);}
+  50%{box-shadow:0 10px 30px -10px rgba(0,0,0,.5),0 0 0 10px rgba(220,196,143,0);}}
+
+/* ---------- 4. BUTTONS ---------- */
+.pill,.submit-btn,.chip,.fu-btn,.wa-btn{position:relative;overflow:hidden;}
+.pill,.submit-btn,.wa-btn{transition:background .3s ease,color .3s ease,transform .3s ease,translate .2s ease;}
+.chip:active,.pill:active,.submit-btn:active{transform:scale(.96);}
+.chip.selected{transform:scale(1.03);}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.25;
+  transform:scale(0);animation:ripple .65s ease-out forwards;}
+@keyframes ripple{to{transform:scale(1);opacity:0;}}
+#guest-count{display:inline-block;min-width:1.5ch;text-align:center;}
+.bump{animation:bump .3s ease;}
+@keyframes bump{50%{transform:scale(1.45);color:var(--gold);}}
+.tp{animation:tp .5s ease;}
+@keyframes tp{from{transform:translateY(-6px);opacity:.3;}to{transform:none;opacity:1;}}
+
+/* sparkles (cursor trail + tap burst) */
+.spark{position:fixed;z-index:120;pointer-events:none;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;
+  background:radial-gradient(circle,#fff6dc,#DCC48F 50%,transparent 70%);animation:sparkle .8s ease-out forwards;}
+@keyframes sparkle{to{transform:translate(var(--dx,0),var(--dy,18px)) scale(0);opacity:0;}}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));translate:-50% 20px;z-index:130;
+  background:var(--navy);color:var(--gold-soft);font:13px/1.4 'Jost',sans-serif;letter-spacing:.5px;padding:12px 22px;
+  border-radius:30px;border:1px solid var(--line-night);opacity:0;pointer-events:none;max-width:88vw;text-align:center;
+  transition:opacity .4s ease,translate .5s cubic-bezier(.2,.7,.2,1);}
+.toast.show{opacity:1;translate:-50% 0;}
+
+/* RSVP validation + success */
+.shake{animation:shake .5s;}
+@keyframes shake{20%,60%{transform:translateX(-7px);}40%,80%{transform:translateX(7px);}}
+.rsvp-done{text-align:center;padding:6px 0 4px;animation:rise 1s ease both;}
+.rsvp-done h3{font-size:34px;font-weight:500;margin:14px 0 10px;}
+.rsvp-done p{color:var(--ink-soft);font-size:19px;font-style:italic;line-height:1.6;margin:0 0 24px;}
+.tick-c{stroke-dasharray:210;stroke-dashoffset:210;animation:draw 1s ease forwards;}
+.tick-p{stroke-dasharray:50;stroke-dashoffset:50;animation:draw .6s ease forwards .7s;}
+@keyframes draw{to{stroke-dashoffset:0;}}
+.wa-btn{display:inline-block;font-family:'Jost',sans-serif;font-size:12.5px;letter-spacing:2px;padding:14px 34px;
+  border:1px solid var(--ink);border-radius:30px;color:var(--ink);}
+.wa-btn:hover{background:var(--ink);color:var(--ivory);}
+body.urdu .rsvp-done h3,body.urdu .rsvp-done p{font-family:'Gulzar',serif;}
