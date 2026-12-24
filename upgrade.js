@@ -174,7 +174,7 @@ if(mt){
 }
 
 /* ---------- scroll handler: parallax art, active nav, FAB ---------- */
-var parEls = $$('.event-art svg'), pending = false, rsvpEl = $('#rsvp');
+var parEls = $$('.event-art svg'), pending = false, rsvpEl = $('#rsvp'), controlsHero = $('#hero');
 function onScroll(){
   if(pending) return; pending = true;
   requestAnimationFrame(function(){
@@ -191,7 +191,9 @@ function onScroll(){
     nav.classList.toggle('show', scrollY > vh*.5);
     var rs = rsvpEl ? rsvpEl.getBoundingClientRect() : null;
     var pastHero = scrollY > vh*.7;
-    document.body.classList.toggle('controls-at-bottom', pastHero);
+    var mobileControls = innerWidth < 768;
+    var controlsAtBottom = mobileControls ? scrollY > 20 : scrollY >= (controlsHero ? controlsHero.offsetHeight : vh);
+    document.body.classList.toggle('controls-at-bottom', controlsAtBottom);
     fab.classList.toggle('show', pastHero && !(rs && rs.top < vh*.8 && rs.bottom > 0));
   });
 }

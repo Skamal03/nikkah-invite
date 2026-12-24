@@ -40,17 +40,8 @@ body.locked .hero-meta, body.locked .hero-scroll{animation-play-state:paused;}
 }
 
 /* ---------- 2. FIXED UI: safe areas + small phones ---------- */
-.floating-utils{top:calc(22px + env(safe-area-inset-top,0px));}
 .monogram-top{top:calc(24px + env(safe-area-inset-top,0px));}
 @media (max-width:480px){
-  .floating-utils{right:12px;gap:6px;}
-  .fu-btn{width:34px;height:34px;}
-  .lang-toggle{padding:0 10px !important;}
-  body.controls-at-bottom .floating-utils,
-  body.controls-at-bottom #lang-toggle{
-    top:calc(100vh - 54px - env(safe-area-inset-bottom,0px));
-    top:calc(100dvh - 54px - env(safe-area-inset-bottom,0px));
-  }
   .monogram-top{left:16px;transform:none;font-size:17px;}
   .count-block{padding:0 10px;}
   .count-num{font-size:34px;}

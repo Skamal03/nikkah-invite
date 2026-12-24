@@ -58,14 +58,33 @@
     transition:background .3s ease, transform .3s ease;
   }
   #lang-toggle{transition:top .55s cubic-bezier(.22,1,.36,1), background .3s ease, transform .3s ease;}
-  body.controls-at-bottom .floating-utils,
-  body.controls-at-bottom #lang-toggle{
+  @media (min-width:768px){
+    body.controls-at-bottom .floating-utils,
+    body.controls-at-bottom #lang-toggle{
     top:calc(100vh - 58px - env(safe-area-inset-bottom, 0px));
     top:calc(100dvh - 58px - env(safe-area-inset-bottom, 0px));
+    }
+  }
+  @media (max-width:767px){
+    .floating-utils{
+      top:calc(22px + env(safe-area-inset-top,0px)); right:16px; gap:6px;
+      transform:translateY(0); transition:transform .55s cubic-bezier(.22,1,.36,1);
+    }
+    .floating-utils .fu-btn{width:34px;height:34px;}
+    #lang-toggle{
+      top:calc(22px + env(safe-area-inset-top,0px)); bottom:auto; left:16px;
+      width:auto; height:34px; padding:0 10px;
+      transform:translateY(0); transition:transform .55s cubic-bezier(.22,1,.36,1),background .3s ease;
+    }
+    body.controls-at-bottom .floating-utils,
+    body.controls-at-bottom #lang-toggle{
+      transform:translateY(calc(100vh - 22px - env(safe-area-inset-top,0px) - 34px - 20px - env(safe-area-inset-bottom,0px)));
+      transform:translateY(calc(100dvh - 22px - env(safe-area-inset-top,0px) - 34px - 20px - env(safe-area-inset-bottom,0px)));
+    }
   }
   .fu-btn:hover{background:rgba(14,26,46,0.85); transform:translateY(-2px);}
-  .fu-btn.on-light{border-color:rgba(176,141,79,.52); background:rgba(176,141,79,.18); color:var(--ink);}
-  .fu-btn.on-light:hover{background:rgba(176,141,79,.28);}
+  .fu-btn.on-light{border-color:var(--line); background:rgba(246,239,226,.7); color:var(--ink-soft);}
+  .fu-btn.on-light:hover{background:rgba(246,239,226,.95);}
   .monogram-top{
     position:fixed; top:24px; left:50%; transform:translateX(-50%); z-index:40;
     font-size:20px; letter-spacing:2px; color:var(--gold-soft);
@@ -804,6 +823,7 @@
 
   var currentY = window.scrollY, targetY = window.scrollY, ticking = false;
   var LERP = 0.12;
+
   function frame(){
     currentY += (targetY - currentY) * LERP;
     if(Math.abs(targetY - currentY) < 0.5) currentY = targetY;
