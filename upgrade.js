@@ -13,9 +13,9 @@ var toastEl = document.createElement('div'); toastEl.className = 'toast'; docume
 var tt;
 function toast(m){ toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(tt); tt = setTimeout(function(){ toastEl.classList.remove('show'); }, 3200); }
 
-/* ---------- petals + confetti canvas ---------- */
+/* ---------- falling petals canvas ---------- */
 var cv = document.createElement('canvas'); cv.className = 'fx'; cv.setAttribute('aria-hidden','true'); document.body.appendChild(cv);
-var cx = cv.getContext('2d'), W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1);
+var cx = cv.getContext('2d'), W = 0, H = 0, dpr = Math.min(1.25, window.devicePixelRatio || 1);
 function size(){ W = innerWidth; H = innerHeight; cv.width = W*dpr; cv.height = H*dpr; cx.setTransform(dpr,0,0,dpr,0,0); }
 size(); addEventListener('resize', size);
 var COLS = ['#DCC48F','#C6A199','#B08D4F','#F6EFE2','#E8B04B'];
@@ -25,7 +25,7 @@ function petal(top){
     sw:Math.random()*6.28, sv:.01+Math.random()*.015, rot:Math.random()*6.28, rv:(Math.random()-.5)*.03,
     c:COLS[(Math.random()*3)|0], o:.35+Math.random()*.35 };
 }
-if(!RM){ for(var pi=0; pi<(innerWidth<640?14:26); pi++) petals.push(petal(false)); }
+if(!RM){ for(var pi=0; pi<(innerWidth<640?8:18); pi++) petals.push(petal(false)); }
 function confetti(x,y,n){
   if(RM) n = Math.min(n,12);
   for(var i=0;i<n;i++){
@@ -35,7 +35,13 @@ function confetti(x,y,n){
   }
 }
 var marqBand = $('.marquee-band'), lastSk = 0;
+var frameId = 0;
+function scheduleLoop(){
+  if(!document.hidden && !frameId) frameId = requestAnimationFrame(loop);
+}
 function loop(){
+  frameId = 0;
+  if(document.hidden) return;
   cx.clearRect(0,0,W,H);
   var dy = scrollY - lastY; lastY = scrollY; vel += (dy - vel)*.1;
   petals.forEach(function(p,i){
@@ -44,41 +50,33 @@ function loop(){
     cx.save(); cx.translate(p.x,p.y); cx.rotate(p.rot); cx.globalAlpha = p.o; cx.fillStyle = p.c;
     cx.beginPath(); cx.ellipse(0,0,p.r,p.r*.55,0,0,6.28); cx.fill(); cx.restore();
   });
-  for(var j=bits.length-1; j>=0; j--){
-    var b = bits[j]; b.vy += .28; b.vx *= .99; b.x += b.vx; b.y += b.vy; b.rot += b.rv; b.l -= .012;
-    if(b.l <= 0 || b.y > H+20){ bits.splice(j,1); continue; }
-    cx.save(); cx.translate(b.x,b.y); cx.rotate(b.rot); cx.globalAlpha = Math.min(1,b.l*2); cx.fillStyle = b.c;
-    cx.fillRect(-b.w/2,-b.h/2,b.w,b.h); cx.restore();
+  if(bits.length){
+    for(var j=bits.length-1; j>=0; j--){
+      var b = bits[j]; b.vy += .28; b.vx *= .99; b.x += b.vx; b.y += b.vy; b.rot += b.rv; b.l -= .012;
+      if(b.l <= 0 || b.y > H+20){ bits.splice(j,1); continue; }
+      cx.save(); cx.translate(b.x,b.y); cx.rotate(b.rot); cx.globalAlpha = Math.min(1,b.l*2); cx.fillStyle = b.c;
+      cx.fillRect(-b.w/2,-b.h/2,b.w,b.h); cx.restore();
+    }
   }
   if(marqBand && !RM){
     var sk = Math.max(-8, Math.min(8, vel*-.5)); sk = Math.round(sk*10)/10;
     if(sk !== lastSk){ lastSk = sk; marqBand.style.setProperty('--sk', sk+'deg'); }
   }
-  requestAnimationFrame(loop);
+  scheduleLoop();
 }
-requestAnimationFrame(loop);
+document.addEventListener('visibilitychange', function(){
+  if(document.hidden){
+    if(frameId){ cancelAnimationFrame(frameId); frameId = 0; }
+  } else {
+    scheduleLoop();
+  }
+});
+scheduleLoop();
 
-/* ---------- sparkles: tap burst + cursor trail ---------- */
-function spark(x,y,big){
-  var s = document.createElement('i'); s.className = 'spark'; s.style.left = x+'px'; s.style.top = y+'px';
-  s.style.setProperty('--dx', ((Math.random()-.5)*(big?170:30))+'px');
-  s.style.setProperty('--dy', ((Math.random()-.5)*(big?170:30)+(big?0:16))+'px');
-  if(big){ s.style.width = s.style.height = (6+Math.random()*9)+'px'; }
-  document.body.appendChild(s); setTimeout(function(){ s.remove(); }, 850);
-}
 var intro = $('#intro');
 if(intro){
   intro.setAttribute('role','button'); intro.setAttribute('aria-label','Open the invitation'); intro.tabIndex = 0;
   intro.addEventListener('keydown', function(e){ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); intro.click(); } });
-  intro.addEventListener('click', function(e){
-    var x = e.clientX || innerWidth/2, y = e.clientY || innerHeight/2;
-    if(!RM){ for(var i=0;i<20;i++) spark(x,y,true); }
-    setTimeout(function(){ confetti(innerWidth/2, innerHeight*.55, 40); }, 700);
-  });
-}
-if(FINE && !RM){
-  var lt = 0;
-  addEventListener('mousemove', function(e){ var n = Date.now(); if(n-lt < 45) return; lt = n; spark(e.clientX,e.clientY,false); }, {passive:true});
 }
 
 /* ---------- couple sketch fallback (rings draw themselves) ---------- */
@@ -192,19 +190,14 @@ function onScroll(){
     links.forEach(function(a,i){ a.classList.toggle('active', i === act); });
     nav.classList.toggle('show', scrollY > vh*.5);
     var rs = rsvpEl ? rsvpEl.getBoundingClientRect() : null;
-    fab.classList.toggle('show', scrollY > vh*.7 && !(rs && rs.top < vh*.8 && rs.bottom > 0));
+    var pastHero = scrollY > vh*.7;
+    document.body.classList.toggle('controls-at-bottom', pastHero);
+    fab.classList.toggle('show', pastHero && !(rs && rs.top < vh*.8 && rs.bottom > 0));
   });
 }
 addEventListener('scroll', onScroll, {passive:true}); addEventListener('resize', onScroll); onScroll();
 
-/* ---------- buttons: ripple + magnetic ---------- */
-document.addEventListener('click', function(e){
-  var b = e.target.closest && e.target.closest('.pill,.submit-btn,.chip,.fu-btn,.rsvp-fab,.wa-btn'); if(!b) return;
-  var r = b.getBoundingClientRect(), d = Math.max(r.width,r.height)*2, s = document.createElement('span');
-  s.className = 'ripple';
-  s.style.cssText = 'width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';
-  b.appendChild(s); setTimeout(function(){ s.remove(); }, 700);
-});
+/* ---------- magnetic buttons ---------- */
 if(FINE && !RM){
   $$('.pill,.submit-btn').forEach(function(b){
     b.addEventListener('mousemove', function(e){
@@ -219,15 +212,14 @@ $$('.stepper button').forEach(function(b){
 });
 
 /* ---------- scratch cards: celebrate when both are revealed ---------- */
-var sc = $$('[data-scratch]'), scDone = false;
-var scIv = setInterval(function(){
-  if(scDone){ clearInterval(scIv); return; }
-  if(sc.length && sc.every(function(c){ return c.style.display === 'none'; })){
-    scDone = true; var r = $('.scratch-row').getBoundingClientRect();
-    confetti(r.left + r.width/2, r.top + r.height/2, 90);
-    toast(isUr() ? '24 اگست کو ملاقات ہوگی ✦' : 'See you on 24 August ✦');
-  }
-}, 800);
+var sc = $$('[data-scratch]'), scDone = false, scRevealing = 0;
+window.addEventListener('scratchcard:revealing', function(){
+  scRevealing++;
+  if(scDone || !sc.length || scRevealing < sc.length) return;
+  scDone = true; var r = $('.scratch-row').getBoundingClientRect();
+  confetti(r.left + r.width/2, r.top + r.height/2, 24);
+  toast(isUr() ? '15 جنوری کو ملاقات ہوگی ✦' : 'See you on 15 January ✦');
+});
 
 /* ---------- RSVP: validation, success state, WhatsApp hand-off ---------- */
 var form = $('.rsvp-frame form'), nameI = $('#fname');
@@ -267,7 +259,6 @@ if(form && nameI){
     form.style.transition = 'opacity .4s ease'; form.style.opacity = '0';
     setTimeout(function(){
       form.style.display = 'none'; form.parentNode.insertBefore(done, form);
-      var r = done.getBoundingClientRect(); if(yes) confetti(r.left + r.width/2, r.top + 40, 120);
     }, 420);
   });
 }
