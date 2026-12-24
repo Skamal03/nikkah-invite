@@ -132,7 +132,9 @@ var links = defs.map(function(d){
 });
 document.body.appendChild(nav);
 var fab = document.createElement('button'); fab.type = 'button'; fab.className = 'rsvp-fab'; fab.textContent = 'RSVP';
-document.body.appendChild(fab);
+var floatingUtils = $('.floating-utils');
+if(!floatingUtils) throw new Error('Floating controls container not found');
+floatingUtils.appendChild(fab);
 fab.addEventListener('click', function(){ var t = $('#rsvp'); if(t) t.scrollIntoView({behavior:'smooth',block:'center'}); });
 
 /* ---------- countdown: add seconds ---------- */
@@ -194,7 +196,7 @@ function onScroll(){
     var mobileControls = innerWidth < 768;
     var controlsAtBottom = mobileControls ? scrollY > 20 : scrollY >= (controlsHero ? controlsHero.offsetHeight : vh);
     document.body.classList.toggle('controls-at-bottom', controlsAtBottom);
-    fab.classList.toggle('show', pastHero && !(rs && rs.top < vh*.8 && rs.bottom > 0));
+    fab.classList.toggle('show', controlsAtBottom && pastHero && !(rs && rs.top < vh*.8 && rs.bottom > 0));
   });
 }
 addEventListener('scroll', onScroll, {passive:true}); addEventListener('resize', onScroll); onScroll();

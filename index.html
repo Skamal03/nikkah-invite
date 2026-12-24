@@ -48,8 +48,8 @@
   .intro.opened{pointer-events:none;}
   .intro.hidden{display:none;}
   /* ---------- FLOATING UTILS ---------- */
-  .floating-utils{position:fixed; top:22px; right:22px; z-index:40; display:flex; gap:10px; transition:top .55s cubic-bezier(.22,1,.36,1);}
-  .lang-toggle{position:fixed; top:22px; left:22px; z-index:40;}
+  .floating-utils{position:fixed; top:22px; right:22px; z-index:40; display:flex; align-items:center; gap:10px; transition:top .55s cubic-bezier(.22,1,.36,1),left .55s cubic-bezier(.22,1,.36,1),right .55s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1);}
+  .lang-toggle{flex:0 0 auto;}
   .fu-btn{
     box-sizing:border-box; width:38px; height:38px; padding:0; border-radius:50%; border:1px solid var(--line-night);
     background:rgba(14,26,46,0.55); backdrop-filter:blur(6px);
@@ -57,29 +57,25 @@
     display:flex; align-items:center; justify-content:center; cursor:pointer;
     transition:background .3s ease, transform .3s ease;
   }
-  #lang-toggle{transition:top .55s cubic-bezier(.22,1,.36,1), background .3s ease, transform .3s ease;}
   @media (min-width:768px){
-    body.controls-at-bottom .floating-utils,
-    body.controls-at-bottom #lang-toggle{
-    top:calc(100vh - 58px - env(safe-area-inset-bottom, 0px));
-    top:calc(100dvh - 58px - env(safe-area-inset-bottom, 0px));
+    body.controls-at-bottom .floating-utils{
+      top:calc(100vh - 58px - env(safe-area-inset-bottom, 0px));
+      top:calc(100dvh - 58px - env(safe-area-inset-bottom, 0px));
+      right:auto; left:50%; transform:translateX(-50%);
     }
   }
   @media (max-width:767px){
     .floating-utils{
       top:calc(22px + env(safe-area-inset-top,0px)); right:16px; gap:6px;
-      transform:translateY(0); transition:transform .55s cubic-bezier(.22,1,.36,1);
     }
     .floating-utils .fu-btn{width:34px;height:34px;}
     #lang-toggle{
-      top:calc(22px + env(safe-area-inset-top,0px)); bottom:auto; left:16px;
       width:auto; height:34px; padding:0 10px;
-      transform:translateY(0); transition:transform .55s cubic-bezier(.22,1,.36,1),background .3s ease;
     }
-    body.controls-at-bottom .floating-utils,
-    body.controls-at-bottom #lang-toggle{
-      transform:translateY(calc(100vh - 22px - env(safe-area-inset-top,0px) - 34px - 20px - env(safe-area-inset-bottom,0px)));
-      transform:translateY(calc(100dvh - 22px - env(safe-area-inset-top,0px) - 34px - 20px - env(safe-area-inset-bottom,0px)));
+    body.controls-at-bottom .floating-utils{
+      top:calc(100vh - 54px - env(safe-area-inset-bottom,0px));
+      top:calc(100dvh - 54px - env(safe-area-inset-bottom,0px));
+      right:auto; left:50%; transform:translateX(-50%);
     }
   }
   .fu-btn:hover{background:rgba(14,26,46,0.85); transform:translateY(-2px);}
@@ -165,7 +161,7 @@
   .scratch-hint{font-family:'Jost',sans-serif; font-size:11px; letter-spacing:1.5px; color:var(--ink-soft); margin-top:60px; opacity:.8;}
 
   /* ---------- CELEBRATIONS ---------- */
-  .celebrations{padding:30px 20px 100px;}
+  .celebrations{padding:30px 20px 100px; overflow-x:clip;}
   .event-card{max-width:760px; margin:0 auto 90px; display:grid; grid-template-columns:250px 1fr; gap:40px; align-items:center;}
   .event-card:nth-child(even){grid-template-columns:1fr 250px;}
   .event-card:nth-child(even) .event-art{order:2;}
@@ -218,7 +214,7 @@
   @media (max-width:700px){.dress-grid{grid-template-columns:1fr; gap:44px;}}
 
   /* ---------- TRAVEL ---------- */
-  .travel-section{padding:90px 20px; border-top:1px solid var(--line);}
+  .travel-section{padding:90px 20px; border-top:1px solid var(--line); overflow-x:clip;}
   .travel-grid{display:grid; grid-template-columns:1fr 1fr; gap:60px; max-width:820px; margin:0 auto;}
   .travel-col h4{font-size:24px; font-weight:500; margin:0 0 12px;}
   .travel-col p{color:var(--ink-soft); font-size:18px; line-height:1.65; margin:0 0 14px;}
@@ -282,8 +278,10 @@
   @media (max-width:640px){
     .hero-photo{background-image:url('images/bg_6.png'); background-position:center center;}
     .hero-names{font-size:clamp(34px,10vw,52px);}
-    .count-block{padding:0 18px;}
+    .count-block{padding:0 8px;}
     .count-num{font-size:40px;}
+    .rsvp-section{padding-bottom:72px;}
+    footer{padding-top:56px;}
   }
 </style>
 </head>
@@ -301,8 +299,8 @@
 
 <div class="progress-bar" id="progress-bar"></div>
 
-<button class="fu-btn lang-toggle" id="lang-toggle" aria-label="switch language" title="Switch language">اردو</button>
 <div class="floating-utils">
+  <button class="fu-btn lang-toggle" id="lang-toggle" aria-label="switch language" title="Switch language">اردو</button>
   <button class="fu-btn audio-toggle" id="audio-toggle" aria-label="toggle music" title="Play music">♪</button>
   <a class="fu-btn" id="map-btn" href="https://www.google.com/maps/search/?api=1&amp;query=Talhi+Peer+Terrace" target="_blank" rel="noopener" aria-label="Open venue map" title="Open venue map">↗</a>
 </div>
@@ -369,7 +367,7 @@
       <div class="rule"></div>
     </div>
 
-    <!-- BARAAT & NIKKAH -->
+    <!-- NIKKAH -->
     <div class="event-card">
       <div class="event-art tilt">
         <img src="images/nikkah_1.jpg" alt="Nikkah" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;" loading="lazy">
@@ -382,7 +380,7 @@
         <p id="t-ev2p">The procession arrives as the sun sets, followed by the nikkah beneath the terrace lights.</p>
         <div class="pill-row">
           <a class="pill t-map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Talhi+Peer+Terrace">Map</a>
-          <a class="pill t-cal" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Baraat+%26+Nikkah+-+Sanan+%26+Noor&dates=20270115T180000/20270115T210000&location=Talhi+Peer+Terrace&details=Join+us+for+the+Baraat+and+Nikkah.">Add to Calendar</a>
+          <a class="pill t-cal" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Nikkah+-+Sanan+%26+Noor&dates=20270115T180000/20270115T210000&location=Talhi+Peer+Terrace&details=Join+us+for+the+Nikkah.">Add to Calendar</a>
         </div>
       </div>
     </div>
@@ -407,13 +405,13 @@
   </div>
   <div class="moments-track" id="moments-track">
     <div class="moment-slide">
-        <img src="images/moment_2.jpg" alt="Baraat and Nikkah" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;" loading="lazy">
+        <img src="images/moment_2.jpg" alt="Nikkah" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;" loading="lazy">
       <div class="moment-cap" id="t-cap1">GOLDEN HOUR · FIRST LOOK</div>
     </div>
     
     <div class="moment-slide">
-        <img src="images/moment_1.jpg" alt="Baraat and Nikkah" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;" loading="lazy">
-      <div class="moment-cap" id="t-cap3">NIGHT OF LANTERNS · BARAAT EVE</div>
+        <img src="images/moment_1.jpg" alt="Nikkah" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;" loading="lazy">
+      <div class="moment-cap" id="t-cap3">NIGHT OF LANTERNS · NIKKAH EVE</div>
     </div>
     
   </div>
@@ -467,7 +465,7 @@
       <div class="field">
         <label id="t-eve-l">Which evenings?</label>
         <div class="chip-row" id="chip-row">
-          <button type="button" class="chip selected" data-event="nikkah">Baraat &amp; Nikkah</button>
+          <button type="button" class="chip selected" data-event="nikkah">Nikkah</button>
         </div>
       </div>
       <div class="field">
@@ -613,13 +611,13 @@
       meta:'Lahore · 15 January 2027', scroll:'SCROLL',
       kick1:'scratch to discover', reveal:'Reveal', scratchSub:'Scratch each circle to uncover the day', scratchHint:'go on, use your finger',
       kick2:'one story', celebrations:'The Celebration',
-      ev2k:'THE EVENING', ev2t:'Baraat & Nikkah', ev2p:'The procession arrives as the sun sets, followed by the nikkah beneath the terrace lights.',
+      ev2k:'THE EVENING', ev2t:'Nikkah', ev2p:'The procession arrives as the sun sets, followed by the nikkah beneath the terrace lights.',
       map:'Map', cal:'Add to Calendar',
       mq1a:'Sanan', mq1b:'Noor', mq2a:'save the date', mq2b:'15 · 01 · 2027', mq3a:'Lahore', mq3b:'under the northern stars',
       kick3:'a few moments', moments:'Along the Way',
-      cap1:'GOLDEN HOUR · FIRST LOOK', cap3:'NIGHT OF LANTERNS · BARAAT EVE',
+      cap1:'GOLDEN HOUR · FIRST LOOK', cap3:'NIGHT OF LANTERNS · NIKKAH EVE',
       kick4:'garden formal', dress:'Dress Code',
-      d2:'Baraat & Nikkah', d2t:'formal eastern · ivory & lake blue',
+      d2:'Nikkah', d2t:'formal eastern · ivory & lake blue',
       kick5:'getting there', travel:'Travel & Stay',
       t1h:'The Journey Up', t1a:'Coaches leave from F-9 Park, Lahore at 4:00 PM on the 22nd. Tell us and we will hold you a seat.', t1b:'We stop for chai on the way, and someone will meet you again at the top.',
       t2h:'Where to Stay', t2a:'A block of rooms is held at Hillside Lodge, ten minutes from the venue, under "Sanan & Noor."', t2b:"Please book by 1 January, as availability afterward can't be guaranteed.",

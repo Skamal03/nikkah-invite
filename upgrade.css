@@ -86,15 +86,13 @@ body.locked .hero-meta, body.locked .hero-scroll{animation-play-state:paused;}
 .dotnav a:hover::after{opacity:1;translate:0 -50%;}
 @media (max-width:900px){.dotnav{display:none;}}
 
-/* floating RSVP button */
-.rsvp-fab{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));translate:-50% 30px;opacity:0;
-  pointer-events:none;z-index:41;font-family:'Jost',sans-serif;font-size:12px;letter-spacing:2px;padding:14px 32px;
-  border-radius:40px;border:1px solid var(--gold);background:rgba(14,26,46,.88);backdrop-filter:blur(8px);
-  color:var(--gold-soft);cursor:pointer;overflow:hidden;
-  transition:opacity .4s ease,translate .5s cubic-bezier(.2,.7,.2,1),background .3s ease,color .3s ease;
-  box-shadow:0 10px 30px -10px rgba(0,0,0,.5);}
-.rsvp-fab.show{opacity:1;translate:-50% 0;pointer-events:auto;}
+.rsvp-fab{display:none;flex:0 0 auto;height:38px;padding:0 20px;font-family:'Jost',sans-serif;font-size:12px;
+  letter-spacing:1.5px;border-radius:40px;border:1px solid var(--gold);background:rgba(14,26,46,.88);
+  backdrop-filter:blur(8px);color:var(--gold-soft);cursor:pointer;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);}
+.rsvp-fab.show{display:flex;align-items:center;justify-content:center;animation:rsvp-control-in .35s ease both;}
+@keyframes rsvp-control-in{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
 .rsvp-fab:hover{background:var(--gold);color:var(--navy-deep);}
+@media (max-width:767px){.rsvp-fab{height:34px;padding:0 16px;}}
 
 /* ---------- 4. BUTTONS ---------- */
 .pill,.submit-btn,.chip,.fu-btn,.wa-btn{position:relative;overflow:hidden;}
