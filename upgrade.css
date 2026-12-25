@@ -7,20 +7,24 @@ html{color-scheme:light;overflow-x:clip;}
   background:linear-gradient(180deg,#0b1526,#101f38 55%,#0a1220);
   box-shadow:0 0 70px rgba(0,0,0,.5);
 }
+.intro-panel.left{border-right:0;}
+.intro-panel.right{border-left:0;}
 .intro-panel::before{content:'';position:absolute;inset:18px;border:1px solid var(--line-night);}
 .intro-panel.left::before{border-right:none;}
 .intro-panel.right::before{border-left:none;}
 .intro-panel::after{
-  content:'';position:absolute;top:50%;width:110px;height:110px;margin-top:-55px;opacity:.55;
-  background:radial-gradient(circle,rgba(220,196,143,.4),transparent 65%);
+  content:'';position:absolute;top:calc(50% - 7px);width:14px;height:14px;border:1px solid rgba(220,196,143,.72);border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#F2E2B5 0 9%,#B08D4F 20%,#614B2D 72%,#DCC48F 100%);
+  box-shadow:0 1px 5px rgba(0,0,0,.55),0 0 8px rgba(220,196,143,.15);
 }
-.intro-panel.left::after{right:-55px;}
-.intro-panel.right::after{left:-55px;}
+.intro-panel.left::after{right:47px;}
+.intro-panel.right::after{left:47px;}
+.intro-seam{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;transition:opacity .4s ease;}
+.intro-seam path{fill:none;stroke:var(--gold-soft);stroke-width:1.2;vector-effect:non-scaling-stroke;opacity:.7;}
+.intro.opened .intro-seam{opacity:0;}
 .intro::after{
-  content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;z-index:4;pointer-events:none;
-  background:linear-gradient(transparent,var(--gold-soft),transparent);transition:opacity .4s ease;
+  content:none;
 }
-.intro.opened::after{opacity:0;}
 .intro:focus-visible{outline:none;}
 
 /* hero text waits until the doors open */
