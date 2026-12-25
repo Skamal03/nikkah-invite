@@ -196,7 +196,9 @@ function onScroll(){
     var mobileControls = innerWidth < 768;
     var controlsAtBottom = mobileControls ? scrollY > 20 : scrollY >= (controlsHero ? controlsHero.offsetHeight : vh);
     document.body.classList.toggle('controls-at-bottom', controlsAtBottom);
-    fab.classList.toggle('show', controlsAtBottom && pastHero && !(rs && rs.top < vh*.8 && rs.bottom > 0));
+    var showFab = controlsAtBottom && pastHero && !(rs && rs.top < vh*.8 && rs.bottom > 0);
+    fab.classList.toggle('show', showFab);
+    floatingUtils.classList.toggle('with-rsvp-fab', showFab);
   });
 }
 addEventListener('scroll', onScroll, {passive:true}); addEventListener('resize', onScroll); onScroll();
